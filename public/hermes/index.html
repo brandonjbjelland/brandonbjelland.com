@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Open in Hermes</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, -apple-system, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1.5rem; }
+  a.button { display: inline-block; padding: .6rem 1.1rem; border-radius: .5rem; background: #6d28d9; color: #fff; text-decoration: none; font-weight: 600; }
+  code { word-break: break-all; font-size: .85em; }
+  .muted { opacity: .7; font-size: .9em; }
+</style>
+</head>
+<body>
+<h1>Open in Hermes</h1>
+<p id="status">Opening the Hermes desktop app…</p>
+<p><a id="open" class="button" href="#" hidden>Open in Hermes</a></p>
+<p class="muted" id="target"></p>
+<noscript><p>This page needs JavaScript to hand the link to the Hermes desktop app.</p></noscript>
+<script>
+  // GitHub strips custom-scheme links (hermes://) from rendered Markdown, so PR bodies link here
+  // instead: https://brandonbjelland.com/hermes/#<target> opens hermes://open/<target>.
+  // The target lives in the URL fragment, so it never reaches the server.
+  (function () {
+    var target = '';
+    try { target = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch (e) {}
+    var status = document.getElementById('status');
+    if (target.indexOf('..') !== -1 ||
+        !/^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*(\?[A-Za-z0-9._~%=&-]*)?$/.test(target)) {
+      status.textContent = 'No valid Hermes target in this link.';
+      return;
+    }
+    var href = 'hermes://open/' + target;
+    var link = document.getElementById('open');
+    link.href = href;
+    link.hidden = false;
+    document.getElementById('target').innerHTML = '';
+    var code = document.createElement('code');
+    code.textContent = href;
+    document.getElementById('target').appendChild(code);
+    status.textContent = 'Opening the Hermes desktop app… If nothing happens, use the button.';
+    location.href = href;
+  })();
+</script>
+</body>
+</html>
