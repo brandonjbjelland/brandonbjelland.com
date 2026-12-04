@@ -22,15 +22,17 @@
 <noscript><p>This page needs JavaScript to hand the link to the Hermes desktop app.</p></noscript>
 <script>
   // GitHub strips custom-scheme links (hermes://) from rendered Markdown, so PR bodies link here
-  // instead: https://brandonbjelland.com/hermes/#<target> opens hermes://open/<target>.
+  // instead: https://brandonbjelland.com/hermes/#<session id> opens hermes://open/<session id>.
+  // The team's copy is https://highfivelabs.dev/hermes/ (highfivelabs/website).
   // The target lives in the URL fragment, so it never reaches the server.
   (function () {
-    var target = '';
-    try { target = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch (e) {}
+    // Only a Hermes session id (local- + 16 or 64 hex, or the older
+    // YYYYMMDD_HHMMSS_ + 6 hex): hermes://open/<path> can reach any screen of
+    // the app, some with a query that acts, so nothing else is passed on.
+    var target = location.hash.slice(1);
     var status = document.getElementById('status');
-    if (target.indexOf('..') !== -1 ||
-        !/^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*(\?[A-Za-z0-9._~%=&-]*)?$/.test(target)) {
-      status.textContent = 'No valid Hermes target in this link.';
+    if (!/^(local-[0-9a-f]{16}|local-[0-9a-f]{64}|[0-9]{8}_[0-9]{6}_[0-9a-f]{6})$/.test(target)) {
+      status.textContent = 'This link does not name a Hermes session.';
       return;
     }
     var href = 'hermes://open/' + target;
